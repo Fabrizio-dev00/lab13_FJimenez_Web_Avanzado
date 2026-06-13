@@ -1,0 +1,25 @@
+// Prisma schema — modelo de usuario para el login con credenciales.
+// Guardamos el hash de la contraseña (bcrypt) y el control de intentos
+// fallidos para poder bloquear el inicio de sesión tras varios fallos.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // conexión pooled (runtime / Vercel)
+  directUrl = env("DIRECT_URL") // conexión directa (migraciones)
+}
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String    @unique
+  password       String? // hash bcrypt (solo usuarios de credenciales)
+  image          String?
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
